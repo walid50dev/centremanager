@@ -33,8 +33,6 @@ const SUNDAY: WeekDay = WEEK_DAYS[6];
 
 /** One hour column width, in pixels. */
 const HOUR_PX = 128;
-/** Minimum height of a day row when there is no overlap. */
-const LANE_PX = 88;
 const DAY_LABEL_PX = 108;
 
 const EMPTY_FILTERS: TimetableFilters = {
@@ -193,12 +191,6 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
     byDay.forEach((dayEntries, day) => map.set(day, assignTimetableLanes(dayEntries)));
     return map;
   }, [byDay]);
-
-  const dayHeights = days.map((day) => {
-    const lanes = lanesByDay.get(day) ?? [];
-    const maxLanes = Math.max(1, ...lanes.map((lane) => lane.laneCount));
-    return maxLanes * LANE_PX;
-  });
 
   const gridMinWidth = DAY_LABEL_PX + grid.hours.length * HOUR_PX;
   const totalClasses = entries.length;
@@ -376,7 +368,7 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       {/* ------------------------------------------------------------- header */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div>
@@ -398,7 +390,7 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
       <div className="shrink-0">{filtersBar}</div>
 
       {/* -------------------------------------------------------------- grid */}
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card">
+      <div className="timetable-board relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card">
         {loading ? (
           <div className="flex min-h-0 flex-1 items-center justify-center gap-2 py-16 text-[13px] text-muted">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -406,28 +398,39 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
           </div>
         ) : null}
 
-        <div dir="ltr" className={cn('min-h-0 flex-1 overflow-auto max-sm:hidden', loading && 'hidden')}>
+        {!loading ? (
+          <p
+            role="status"
+            data-days={days.length}
+            data-testid="timetable-compact-limit"
+            className="timetable-limit pointer-events-none absolute bottom-3 end-3 z-30 max-w-sm rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900 shadow-sm"
+          >
+            {t('timetable.compactLimit')}
+          </p>
+        ) : null}
+
+        <div dir="ltr" className={cn('min-h-0 flex-1 overflow-x-auto overflow-y-hidden max-sm:hidden', loading && 'hidden')}>
           {/* `dir="ltr"` on purpose: hours always run 08:00 → evening, in both languages. */}
           <div
             dir="ltr"
-            className="relative grid h-full min-h-max"
+            className="relative grid h-full min-h-0"
             style={{
               minWidth: gridMinWidth,
               gridTemplateColumns: `${DAY_LABEL_PX}px repeat(${grid.hours.length}, ${HOUR_PX}px)`,
-              gridTemplateRows: `44px ${dayHeights.map((height) => `minmax(${height}px, 1fr)`).join(' ')}`,
+              gridTemplateRows: `2.5rem repeat(${days.length}, minmax(0, 1fr))`,
             }}
             data-testid="timetable-grid"
             data-days={days.length}
             data-hours={grid.hours.length}
           >
             {/* sticky corner */}
-            <div className="sticky start-0 top-0 z-20 border-b border-slate-200/80 bg-white" aria-hidden="true" />
+            <div className="sticky start-0 top-0 z-20 h-10 border-b border-slate-200/80 bg-white" aria-hidden="true" />
 
             {/* sticky hour header */}
             {grid.hours.map((hour, index) => (
               <div
                 key={`header-${hour}`}
-                className="sticky top-0 z-10 flex items-center border-b border-s border-slate-200/80 bg-white/95 px-2 text-[11px] font-semibold tabular-nums text-muted backdrop-blur"
+                className="sticky top-0 z-10 flex h-10 items-center border-b border-s border-slate-200/80 bg-white/95 px-2 text-[11px] font-semibold tabular-nums text-muted backdrop-blur"
                 style={{ gridColumn: index + 2, gridRow: 1 }}
               >
                 {String(hour).padStart(2, '0')}:00
@@ -450,7 +453,7 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
                 <div
                   key={`label-${day}`}
                   className={cn(
-                    'sticky start-0 z-10 flex items-center border-b border-e border-slate-200/80 bg-white px-3',
+                    'sticky start-0 z-10 flex min-h-0 items-center overflow-hidden border-b border-e border-slate-200/80 bg-white px-3',
                     today && 'bg-primary/[0.04]',
                   )}
                   style={{ gridColumn: 1, gridRow: dayIndex + 2 }}
@@ -474,7 +477,7 @@ export function TimetablePage({ initialFilters }: TimetablePageProps = {}) {
               <div
                 key={`row-${day}`}
                 className={cn(
-                  'relative min-w-0 border-b border-slate-200/70',
+                  'relative min-h-0 min-w-0 overflow-hidden border-b border-slate-200/70',
                   isToday(day) && 'bg-primary/[0.03]',
                 )}
                 style={{

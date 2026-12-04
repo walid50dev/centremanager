@@ -354,7 +354,27 @@
   }
 }
 
-/* Horizontal timetable: hide details on short-duration blocks. */
+/* Horizontal timetable: hide details on short-duration or short-row blocks. */
+.timetable-board {
+  container-type: size;
+  container-name: timetable-board;
+}
+.timetable-limit {
+  display: none;
+}
+@media (min-width: 640px) {
+  @container timetable-board (height < 300px) {
+    .timetable-limit[data-days="6"] {
+      display: flex;
+    }
+  }
+  @container timetable-board (height < 340px) {
+    .timetable-limit[data-days="7"] {
+      display: flex;
+    }
+  }
+}
+
 @container (width < 108px) {
   .timetable-lane-details {
     display: none;
@@ -367,7 +387,19 @@
 @container (width < 44px) {
   .timetable-lane-time { writing-mode: vertical-rl; transform: rotate(180deg); }
 }
+@container (height < 56px) {
+  .timetable-lane-details { display: none; }
+}
 @container (height < 44px) {
   .timetable-lane-details { display: none; }
   .timetable-card { padding-top: 2px; padding-bottom: 2px; }
+}
+@container (height < 32px) {
+  .timetable-lane-name { font-size: 11px; line-height: 1.1; }
+  .timetable-lane-time { font-size: 10px; }
+}
+@container (height < 24px) {
+  .timetable-lane-name { display: none; }
+  .timetable-lane-details { display: none; }
+  .timetable-card { justify-content: center; padding-block: 0; }
 }

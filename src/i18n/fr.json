@@ -538,6 +538,7 @@
     "empty": "Aucun cours programmé",
     "emptyHint": "Ajoutez des jours de cours à vos groupes, ou élargissez les filtres.",
     "loading": "Chargement de l'emploi du temps…",
+    "compactLimit": "Fenêtre trop petite : les cours sont condensés. Agrandissez la fenêtre pour tout lire.",
     "showSunday": "Afficher dimanche",
     "tooltipGroup": "Groupe",
     "manage": "Gérer les horaires",
